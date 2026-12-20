@@ -6,42 +6,78 @@
 <meta name="theme-color" content="#101e2b">
 <meta name="description" content="Traverse la plaine des Alizés et retrouve les feux de Port-Serein. Un jeu de rôle jouable dans ton navigateur.">
 <meta property="og:title" content="La Ballade d’Athor · Du gué à la mer">
-<meta property="og:image" content="https://aure64.github.io/ballade-athor/clairval/alizes.jpg">
+<meta property="og:image" content="https://aure64.github.io/ballade-athor/clairval/vepres.jpg">
 <title>La Ballade d’Athor · Du gué à la mer</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#08121b;color:#fff4db;font-family:system-ui,sans-serif;touch-action:none}
 #canvas{display:block;outline:none}
-#depart{position:fixed;inset:0;display:grid;align-content:center;justify-items:start;
- padding:0 8vw;background:linear-gradient(90deg,rgba(8,21,34,.97) 0%,rgba(9,24,39,.80) 31%,rgba(6,23,34,.05) 84%),url(alizes.jpg) center/cover #15323d}
-#depart h1{font:normal clamp(48px,min(7.5vw,14vh),120px)/.95 Georgia,serif;letter-spacing:-.045em;margin:.26em 0 .45em}
-em{color:#ffda8d;font-size:1.16em;font-weight:400}
-#chapitre{font-size:clamp(11px,1vw,18px);color:#ffd590;letter-spacing:.31em;text-transform:uppercase;display:flex;align-items:center;gap:14px}
-#chapitre:before{content:'';width:10px;height:10px;transform:rotate(45deg);background:#ffd590}
-#avance{width:min(380px,79vw);font:500 15px/1.5 system-ui}
+#depart{position:fixed;inset:0;display:grid;grid-template-columns:49% 1fr;align-content:center;justify-items:center;
+background:linear-gradient(90deg,#081422f5,#081422d8 32%,#08142212 65%,transparent),url(vepres.jpg) center/cover #15323d}
+#depart>*{grid-column:1}
+#depart h1{width:min(43vw,77vh);margin:0 auto 2vh;filter:drop-shadow(1px 3px 1px #020919bb)}
+h1 svg{display:block;width:100%;height:auto}
+#chapitre{font-size:clamp(11px,1.22vw,21px);letter-spacing:.43em;text-transform:uppercase}
+#avance{margin-top:11vh;width:min(30vw,460px);font:500 clamp(12px,1.2vw,17px)/1.5 system-ui}
 #ligne{display:flex;justify-content:space-between}
-#barre{margin-top:11px;width:100%;height:4px;background:#ffffff35}
-#rempli{height:100%;background:#ffcf77;transition:width .2s;width:0%}
+#barre{margin-top:11px;width:100%;height:2px;background:#ffffff35}
+#rempli{height:100%;background:#ffcf77;box-shadow:0 0 9px #f4c98999;transition:width .2s;width:0%}
 #actions{font-size:13px;margin:17px 0 0;color:#e3e7df}
 button{color:#ffebbe;font:600 16px system-ui;background:#0d1d2cd9;border:1px solid #e6ca82;border-radius:6px;padding:.7em 1em;touch-action:none}
 #encore{margin-top:12px}
-#tactile{display:none;pointer-events:none;position:fixed;inset:0;user-select:none;-webkit-user-select:none}
-#tactile div{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;bottom:max(7px,env(safe-area-inset-bottom))}
-#tactile button{border-color:#f8e6ba80;border-radius:50%;pointer-events:auto;font-size:16px;background:#0b1c2aaf;width:clamp(34px,10vh,54px);height:clamp(34px,10vh,54px);padding:0}
-#tactile button:active{background:#936933}
-#fleches{left:max(8px,env(safe-area-inset-left))}
-#touches{right:max(8px,env(safe-area-inset-right))}
+#tactile{display:none;pointer-events:none;position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--diam:clamp(108px,min(36vh,32vw),166px);--bas:max(15px,env(safe-area-inset-bottom))}
+#manche,#touches{position:absolute;bottom:var(--bas);touch-action:none}
+#manche{pointer-events:auto;left:max(19px,env(safe-area-inset-left));width:var(--diam);height:var(--diam);border:1.5px solid #f7d68baa;border-radius:50%;box-shadow:0 0 0 4px #08172766,inset 0 0 16px #08172789;background:radial-gradient(circle,#0c182669 49%,#f9d79c33 50%,#0a1a2c70 52%)}
+#manche:before,#manche:after{content:'';position:absolute;inset:4% 48%;background:linear-gradient(#ffde98 6%,transparent 6% 94%,#ffde98 94%);clip-path:polygon(50% 0,100% 6%,100% 94%,50% 100%,0 94%,0 6%)}
+#manche:after{transform:rotate(90deg)}
+#pommeau{position:absolute;inset:30%;border:1px solid #ffde98;border-radius:50%;background:radial-gradient(circle at 40% 24%,#506473de,#122536ea 67%);box-shadow:0 3px 10px #0008;display:grid;place-items:center;will-change:transform}
+#pommeau:after{content:'';width:21%;height:21%;transform:rotate(45deg);background:#ffd681}
+#manche.actif{box-shadow:0 0 12px #f8c56d66,inset 0 0 18px #f8c56d44}
+#touches{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;right:max(12px,env(safe-area-inset-right))}
+#touches button{border-color:#f8e6ba9e;border-radius:50%;pointer-events:auto;font:600 16px system-ui;background:#0b1c2ac7;width:clamp(38px,min(12vh,11vw),55px);aspect-ratio:1;padding:0}
+#touches button:active{background:#936933}
+#touches [data-key="KeyE"]{background:#ecc98ce6;color:#122337}
 body.pret #depart{display:none}
-@media (pointer:coarse){body.pret #tactile{display:block}}
-@media (max-aspect-ratio:1/1){#depart{background-position:58% center} #avance{background:#091725ac;padding:14px} }
+body.pret.touche #tactile{display:block}
+@media (max-aspect-ratio:1/1){#depart{grid-template-columns:100%;background-position:66% center;background-image:linear-gradient(#08142242,#081422cb),url(vepres.jpg)}#depart h1{width:85vw}#avance{width:77vw;background:#091725ac;padding:14px}}
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="La Ballade d’Athor">WebGL 2 est nécessaire pour jouer.</canvas>
 <div id="depart">
   <a style="position:absolute;bottom:10px;right:14px;font:12px system-ui;color:#fff4db;text-shadow:0 1px 5px #071523;background:#08121b99;padding:4px 8px" href="https://godotengine.org/license/" target="_blank" rel="noopener">Godot Engine · Licence</a>
+  <h1 aria-label="La Ballade d’Athor"><svg xmlns="http://www.w3.org/2000/svg" width="1300" height="520" viewBox="0 0 650 260">
+<defs><linearGradient id="or" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff5c9"/><stop offset=".5" stop-color="#ffdf92"/><stop offset=".88" stop-color="#e6ab5d"/><stop offset="1" stop-color="#ffda89"/></linearGradient></defs>
+<g fill="#f3c379">
+<path d="M325 0l4 25 12 7-12 5-4 23-4-23-12-5 12-7Z"/>
+<path d="M311 9A26 26 0 1 0 339 9A23 23 0 1 1 311 9Z"/>
+<path d="M39 52L246 50Q286 50 296 29Q293 53 244 53Z M611 52L404 50Q364 50 354 29Q357 53 406 53Z"/>
+<g transform="translate(325 0) scale(1 1)"><path d="M48 51Q65 46 72 35Q70 47 48 51M75 51Q92 45 99 40Q93 51 75 51M121 51l7-5 7 5-7 5ZM280 52l9-4 9 4-9 4ZM46 22l3 5 5 2-5 2-3 5-2-5-5-2 5-2Z"/></g><g transform="translate(325 0) scale(-1 1)"><path d="M48 51Q65 46 72 35Q70 47 48 51M75 51Q92 45 99 40Q93 51 75 51M121 51l7-5 7 5-7 5ZM280 52l9-4 9 4-9 4ZM46 22l3 5 5 2-5 2-3 5-2-5-5-2 5-2Z"/></g>
+<path d="M325 243l5 7-5 7-5-7ZM63 248L306 249L314 245L318 250L314 255L306 251ZM587 248L344 249L336 245L332 250L336 255L344 251Z"/>
+</g>
+<g fill="#fff3db" fill-rule="evenodd">
+<path transform="translate(128.62 72) scale(0.405)" d="M0 0H41V3Q27 3 27 14V86Q27 95 39 95H49Q65 95 71 75H74L69 100H0V97Q11 97 11 86V14Q11 3 0 3Z"/>
+<path transform="translate(166.59 72) scale(0.405)" d="M0 100V97Q9 96 14 84L46 -4H49L83 86Q87 96 95 97V100H58V97Q69 97 65 86L58 67H27L20 87Q17 96 29 97V100Z M29 61H56L42 24Z"/>
+
+<path transform="translate(230.78 72) scale(0.405)" d="M0 0H39C82 0 84 36 53 46C94 51 86 100 44 100H0V97Q11 97 11 86V14Q11 3 0 3Z M27 6V44H36C59 44 60 5 35 5Z M27 49V86Q27 95 40 95C71 95 67 49 37 49Z"/>
+<path transform="translate(272.40 72) scale(0.405)" d="M0 100V97Q9 96 14 84L46 -4H49L83 86Q87 96 95 97V100H58V97Q69 97 65 86L58 67H27L20 87Q17 96 29 97V100Z M29 61H56L42 24Z"/>
+<path transform="translate(318.47 72) scale(0.405)" d="M0 0H41V3Q27 3 27 14V86Q27 95 39 95H49Q65 95 71 75H74L69 100H0V97Q11 97 11 86V14Q11 3 0 3Z"/>
+<path transform="translate(356.44 72) scale(0.405)" d="M0 0H41V3Q27 3 27 14V86Q27 95 39 95H49Q65 95 71 75H74L69 100H0V97Q11 97 11 86V14Q11 3 0 3Z"/>
+<path transform="translate(394.41 72) scale(0.405)" d="M0 100V97Q9 96 14 84L46 -4H49L83 86Q87 96 95 97V100H58V97Q69 97 65 86L58 67H27L20 87Q17 96 29 97V100Z M29 61H56L42 24Z"/>
+<path transform="translate(440.48 72) scale(0.405)" d="M0 0H42C112 0 113 100 43 100H0V97Q11 97 11 86V14Q11 4 0 3Z M27 6V86Q27 95 42 95C89 95 87 5 39 5Z"/>
+<path transform="translate(489.38 72) scale(0.405)" d="M0 0H71L73 21H70Q66 5 49 5H27V45H49Q60 45 60 33H63V63H60Q59 51 49 51H27V87Q27 95 38 95H53Q70 95 76 76H79L73 100H0V97Q11 97 11 86V14Q11 3 0 3Z"/>
+</g>
+<g fill="url(#or)" fill-rule="evenodd">
+<path transform="translate(18.64 130) scale(0.983)" d="M0 0H42C112 0 113 100 43 100H0V97Q11 97 11 86V14Q11 4 0 3Z M27 6V86Q27 95 42 95C89 95 87 5 39 5Z"/>
+<path transform="translate(120.93 130) scale(0.983)" d="M0 29C15 9 -3 21 2 5C13 -9 30 9 2 32Z"/>
+<path transform="translate(141.62 130) scale(0.983)" d="M0 100V97Q9 96 14 84L46 -4H49L83 86Q87 96 95 97V100H58V97Q69 97 65 86L58 67H27L20 87Q17 96 29 97V100Z M29 61H56L42 24Z"/>
+<path transform="translate(237.02 130) scale(0.983)" d="M0 -3Q4 0 16 0H72Q84 0 88 -3L90 21H87Q84 6 69 6H52V86Q52 97 65 97V100H23V97Q36 97 36 86V6H18Q3 6 1 21H-2Z"/>
+<path transform="translate(326.53 130) scale(0.983)" d="M0 0H39V3Q27 3 27 14V45H80V14Q80 3 68 3V0H107V3Q96 3 96 14V86Q96 97 107 97V100H68V97Q80 97 80 86V51H27V86Q27 97 39 97V100H0V97Q11 97 11 86V14Q11 3 0 3Z"/>
+<path transform="translate(434.71 130) scale(0.983)" d="M53 -2C122 -2 122 102 53 102C-16 102 -16 -2 53 -2Z M49 3C6 3 11 97 57 97C100 97 95 3 49 3Z"/>
+<path transform="translate(542.89 130) scale(0.983)" d="M0 0H41C82 0 86 41 54 51C68 70 82 96 102 103C68 110 56 79 38 54H27V86Q27 97 39 97V100H0V97Q11 97 11 86V14Q11 3 0 3Z M27 6V48Q54 52 54 27Q54 2 27 6Z"/>
+</g></svg>
+</h1>
   <div id="chapitre">Du gué à la mer</div>
-  <h1>La Ballade<br><em>d’Athor</em></h1>
   <div id="avance">
     <div id="ligne"><span id="etat" role="status">Préparation du voyage…</span><span id="pourcent"></span></div>
     <div id="barre"><div id="rempli"></div></div>
@@ -51,14 +87,14 @@ body.pret #depart{display:none}
   </div>
 </div>
 <div id="tactile">
-  <div id="fleches"><span></span><button data-key="ArrowUp">↑</button><span></span><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div>
-  <div id="touches"><button data-key="KeyC" aria-label="Panorama">C</button><button data-key="KeyG" aria-label="Relais">G</button><button data-key="Tab" aria-label="Quêtes">Tab</button><button data-key="Escape" aria-label="Retour">↩</button><button data-key="ShiftLeft" aria-label="Courir">⇧</button><button data-key="KeyE" aria-label="Valider">E</button></div>
+  <div id="manche" role="group" aria-label="Joystick pour marcher, courir et parcourir les menus"><span id="pommeau"></span></div>
+  <div id="touches"><button data-key="KeyC" aria-label="Panorama">C</button><button data-key="KeyG" aria-label="Relais">G</button><button data-key="Tab" aria-label="Quêtes">Tab</button><button data-key="Escape" aria-label="Retour">↩</button><button data-key="KeyV" aria-label="Essayer Éclipse">V</button><button data-key="KeyE" aria-label="Valider">E</button></div>
 </div>
 <script src="index.js"></script>
 <script>
 'use strict';
-const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":54173192,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const paquets = {"index.pck":[["aventure-c1530d1505-1.bin",18874368],["aventure-c1530d1505-2.bin",18874368],["aventure-c1530d1505-3.bin",13187362]],"index.wasm":[["moteur-cbfe356cdb-1.bin",9564619]]};
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":58016716,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const paquets = {"index.pck":[["aventure-506c0f1e6d-1.bin",18874368],["aventure-506c0f1e6d-2.bin",18874368],["aventure-506c0f1e6d-3.bin",16973806]],"index.wasm":[["moteur-cbfe356cdb-1.bin",9564619]]};
 const canvasJeu = document.getElementById('canvas');
 const etat = document.getElementById('etat');
 const encore = document.getElementById('encore');
@@ -123,16 +159,77 @@ for (const bouton of document.querySelectorAll('[data-key]')) {
     appuis.set(e.pointerId,bouton.dataset.key);
     touche('keydown',bouton.dataset.key);
   };
-  bouton.onlostpointercapture = e => relacher(e.pointerId);
+  bouton.onpointerup = bouton.onpointercancel = bouton.onlostpointercapture = e => relacher(e.pointerId);
 }
-window.addEventListener('blur', () => { for(const id of appuis.keys()) relacher(id); });
+const manche=document.getElementById('manche'), pommeau=document.getElementById('pommeau');
+window.athorTactile=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0;
+window.athorMarche=false;
+window.athorAxes=0;
+if(window.athorTactile) document.body.classList.add('touche');
+let doigt=null, centre, direction='', repetition;
+function arreterMenu(){
+  clearTimeout(repetition);
+  direction='';
+}
+function parcourir(code,delai=385){
+  if(window.athorMarche || doigt===null || !direction) return arreterMenu();
+  touche('keydown',code);
+  touche('keyup',code);
+  repetition=setTimeout(()=>parcourir(code,155),delai);
+}
+function diriger(e){
+  if(e.pointerId!==doigt) return;
+  const dx=e.clientX-centre.x, dy=centre.y-e.clientY, distance=Math.hypot(dx,dy);
+  const amplitude=Math.min(1,distance/centre.r);
+  const x=dx/(distance||1), y=dy/(distance||1);
+  const rayon=centre.r*amplitude;
+  pommeau.style.transform='translate('+x*rayon+'px,'+(-y*rayon)+'px)';
+  if(window.athorMarche){
+    arreterMenu();
+    const vitesse=127*Math.max(0,(amplitude-.14)/.86);
+    window.athorAxes=vitesse ? ((128+Math.round(y*vitesse))<<8)|(128+Math.round(x*vitesse)) : 0;
+  } else {
+    window.athorAxes=0;
+    if(amplitude<.28) return arreterMenu();
+    if(amplitude<.54) return;
+    const code=Math.abs(x)>Math.abs(y) ? (x>0?'ArrowRight':'ArrowLeft') : (y>0?'ArrowUp':'ArrowDown');
+    if(code!==direction){ arreterMenu(); direction=code; parcourir(code); }
+  }
+}
+function recentrer(e){
+  if(e && doigt!==e.pointerId) return;
+  doigt=null;
+  window.athorAxes=0;
+  arreterMenu();
+  manche.classList.remove('actif');
+  pommeau.style.transform='';
+}
+manche.onpointerdown=e=>{
+  e.preventDefault();
+  if(doigt!==null) return;
+  canvasJeu.focus();
+  doigt=e.pointerId;
+  manche.setPointerCapture(doigt);
+  const r=manche.getBoundingClientRect();
+  centre={x:r.left+r.width/2,y:r.top+r.height/2,r:r.width*.31};
+  manche.classList.add('actif');
+  diriger(e);
+};
+manche.onpointermove=diriger;
+manche.onpointerup=manche.onpointercancel=manche.onlostpointercapture=recentrer;
+function repos(){
+  recentrer();
+  for(const id of appuis.keys()) relacher(id);
+}
+for (const ev of ['blur','pagehide','resize']) window.addEventListener(ev,repos);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) repos(); });
 async function jouer() {
   if (typeof Engine === 'undefined') throw Error('Moteur non chargé');
   if (typeof DecompressionStream==='undefined' || Engine.getMissingFeatures({threads:false}).length) {
     signaler('Ouvre le jeu dans un navigateur récent avec WebGL 2 activé.');
     return;
   }
-  if (matchMedia('(pointer:coarse)').matches) document.getElementById('actions').textContent='Joue en mode paysage · E pour valider · Tab pour les quêtes';
+  if (window.athorTactile) document.getElementById('actions').textContent='Joystick · Marche ou course au bord du cercle · E pour valider';
   const moteur = new Engine(config);
   await moteur.startGame({canvas:canvasJeu, onExit:()=>signaler('Le jeu est fermé.')});
   requestAnimationFrame(() => requestAnimationFrame(() => {
