@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101e2b">
+<meta name="description" content="Traverse la plaine des Alizés et retrouve les feux de Port-Serein. Un jeu de rôle jouable dans ton navigateur.">
+<meta property="og:title" content="La Ballade d’Athor · Du gué à la mer">
+<meta property="og:image" content="https://aure64.github.io/ballade-athor/clairval/alizes.jpg">
+<title>La Ballade d’Athor · Du gué à la mer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#08121b;color:#fff4db;font-family:system-ui,sans-serif;touch-action:none}
+#canvas{display:block;outline:none}
+#depart{position:fixed;inset:0;display:grid;align-content:center;justify-items:start;
+ padding:0 8vw;background:linear-gradient(90deg,rgba(8,21,34,.97) 0%,rgba(9,24,39,.80) 31%,rgba(6,23,34,.05) 84%),url(alizes.jpg) center/cover #15323d}
+#depart h1{font:normal clamp(48px,min(7.5vw,14vh),120px)/.95 Georgia,serif;letter-spacing:-.045em;margin:.26em 0 .45em}
+em{color:#ffda8d;font-size:1.16em;font-weight:400}
+#chapitre{font-size:clamp(11px,1vw,18px);color:#ffd590;letter-spacing:.31em;text-transform:uppercase;display:flex;align-items:center;gap:14px}
+#chapitre:before{content:'';width:10px;height:10px;transform:rotate(45deg);background:#ffd590}
+#avance{width:min(380px,79vw);font:500 15px/1.5 system-ui}
+#ligne{display:flex;justify-content:space-between}
+#barre{margin-top:11px;width:100%;height:4px;background:#ffffff35}
+#rempli{height:100%;background:#ffcf77;transition:width .2s;width:0%}
+#actions{font-size:13px;margin:17px 0 0;color:#e3e7df}
+button{color:#ffebbe;font:600 16px system-ui;background:#0d1d2cd9;border:1px solid #e6ca82;border-radius:6px;padding:.7em 1em;touch-action:none}
+#encore{margin-top:12px}
+#tactile{display:none;pointer-events:none;position:fixed;inset:0;user-select:none;-webkit-user-select:none}
+#tactile div{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;bottom:max(7px,env(safe-area-inset-bottom))}
+#tactile button{border-color:#f8e6ba80;border-radius:50%;pointer-events:auto;font-size:16px;background:#0b1c2aaf;width:clamp(34px,10vh,54px);height:clamp(34px,10vh,54px);padding:0}
+#tactile button:active{background:#936933}
+#fleches{left:max(8px,env(safe-area-inset-left))}
+#touches{right:max(8px,env(safe-area-inset-right))}
+body.pret #depart{display:none}
+@media (pointer:coarse){body.pret #tactile{display:block}}
+@media (max-aspect-ratio:1/1){#depart{background-position:58% center} #avance{background:#091725ac;padding:14px} }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="La Ballade d’Athor">WebGL 2 est nécessaire pour jouer.</canvas>
+<div id="depart">
+  <a style="position:absolute;bottom:10px;right:14px;font:12px system-ui;color:#fff4db;text-shadow:0 1px 5px #071523;background:#08121b99;padding:4px 8px" href="https://godotengine.org/license/" target="_blank" rel="noopener">Godot Engine · Licence</a>
+  <div id="chapitre">Du gué à la mer</div>
+  <h1>La Ballade<br><em>d’Athor</em></h1>
+  <div id="avance">
+    <div id="ligne"><span id="etat" role="status">Préparation du voyage…</span><span id="pourcent"></span></div>
+    <div id="barre"><div id="rempli"></div></div>
+    <div id="actions">Flèches · Marcher &nbsp;&nbsp; E · Interagir &nbsp;&nbsp; Tab · Quêtes</div>
+    <button id="encore" type="button" hidden>Réessayer</button>
+    <noscript>Active JavaScript pour jouer.</noscript>
+  </div>
+</div>
+<div id="tactile">
+  <div id="fleches"><span></span><button data-key="ArrowUp">↑</button><span></span><button data-key="ArrowLeft">←</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div>
+  <div id="touches"><button data-key="KeyC" aria-label="Panorama">C</button><button data-key="KeyG" aria-label="Relais">G</button><button data-key="Tab" aria-label="Quêtes">Tab</button><button data-key="Escape" aria-label="Retour">↩</button><button data-key="ShiftLeft" aria-label="Courir">⇧</button><button data-key="KeyE" aria-label="Valider">E</button></div>
+</div>
+<script src="index.js"></script>
+<script>
+'use strict';
+const config = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":52271932,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const paquets = {"index.pck":[["aventure-0776025e00-1.bin",14680064],["aventure-0776025e00-2.bin",14680064],["aventure-0776025e00-3.bin",14680064],["aventure-0776025e00-4.bin",4666930]],"index.wasm":[["moteur-cbfe356cdb-1.bin",9564619]]};
+const canvasJeu = document.getElementById('canvas');
+const etat = document.getElementById('etat');
+const encore = document.getElementById('encore');
+const total = Object.values(paquets).flat().reduce((s, [,taille]) => s + taille, 0);
+const recus = new Map();
+let erreur = false;
+function progression(nom, valeur) {
+  if (erreur) return;
+  recus.set(nom, valeur);
+  const recu = Array.from(recus.values()).reduce((a,b) => a+b, 0);
+  const p = Math.min(100, Math.floor(recu*100/total)) + '%';
+  document.getElementById('pourcent').textContent = p;
+  document.getElementById('rempli').style.width = p;
+  etat.textContent = recu===total ? 'Ouverture de Clairval…' : 'Chargement du monde';
+}
+async function chargerAthor(fichier) {
+  if (!Object.hasOwn(paquets, fichier)) return fetch(fichier);
+  const morceaux = await Promise.all(paquets[fichier].map(async ([nom,taille]) => {
+    const reponse = await fetch(nom);
+    if (!reponse.ok) throw Error(nom + ' · HTTP ' + reponse.status);
+    const lecteur = reponse.body.getReader();
+    const octets = new Uint8Array(taille);
+    let decalage = 0;
+    for (;;) {
+      const {value,done} = await lecteur.read();
+      if (done) break;
+      octets.set(value,decalage);
+      decalage += value.byteLength;
+      progression(nom,decalage);
+    }
+    if (decalage !== taille) throw Error('Téléchargement incomplet');
+    return octets;
+  }));
+  const flux = new Blob(morceaux).stream().pipeThrough(new DecompressionStream('gzip'));
+  const resultat = await new Response(flux).arrayBuffer();
+  if (resultat.byteLength !== config.fileSizes[fichier]) throw Error('Taille de fichier incorrecte');
+  return new Response(resultat, {headers:{'Content-Type':fichier.endsWith('.wasm')?'application/wasm':'application/octet-stream'}});
+}
+function signaler(message) {
+  erreur = true;
+  document.body.classList.remove('pret');
+  document.getElementById('pourcent').textContent = '';
+  etat.textContent = message;
+  encore.hidden = false;
+}
+encore.onclick = () => location.reload();
+const appuis = new Map();
+function touche(type, code) {
+  const key = code.startsWith('Key') ? code.slice(3).toLowerCase() : code==='ShiftLeft'?'Shift':code;
+  canvasJeu.dispatchEvent(new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true}));
+}
+function relacher(id) {
+  if (!appuis.has(id)) return;
+  touche('keyup',appuis.get(id));
+  appuis.delete(id);
+}
+for (const bouton of document.querySelectorAll('[data-key]')) {
+  bouton.onpointerdown = e => {
+    e.preventDefault();
+    canvasJeu.focus();
+    bouton.setPointerCapture(e.pointerId);
+    appuis.set(e.pointerId,bouton.dataset.key);
+    touche('keydown',bouton.dataset.key);
+  };
+  bouton.onlostpointercapture = e => relacher(e.pointerId);
+}
+window.addEventListener('blur', () => { for(const id of appuis.keys()) relacher(id); });
+async function jouer() {
+  if (typeof Engine === 'undefined') throw Error('Moteur non chargé');
+  if (typeof DecompressionStream==='undefined' || Engine.getMissingFeatures({threads:false}).length) {
+    signaler('Ouvre le jeu dans un navigateur récent avec WebGL 2 activé.');
+    return;
+  }
+  if (matchMedia('(pointer:coarse)').matches) document.getElementById('actions').textContent='Joue en mode paysage · E pour valider · Tab pour les quêtes';
+  const moteur = new Engine(config);
+  await moteur.startGame({canvas:canvasJeu, onExit:()=>signaler('Le jeu est fermé.')});
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!erreur) {
+      document.body.classList.add('pret');
+      canvasJeu.focus();
+    }
+  }));
+}
+jouer().catch(e=>{ console.error(e); signaler('Le chargement a échoué. Vérifie ta connexion puis réessaie.'); });
+</script>
+</body>
+</html>
